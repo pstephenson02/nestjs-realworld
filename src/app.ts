@@ -10,7 +10,7 @@ import { registerCommentsRoutes } from './articles/comments/comments.routes';
 import { CommentsService } from './articles/comments/comments.service';
 import { createAuthMiddleware } from './auth/auth.middleware';
 import { AuthService } from './auth/auth.service';
-import { badRequest, handleError, notFound } from './http/errors';
+import { HttpError, handleError, notFound } from './http/errors';
 import type { PrismaService } from './prisma/prisma.service';
 import { registerProfilesRoutes } from './profiles/profiles.routes';
 import { ProfilesService } from './profiles/profiles.service';
@@ -21,24 +21,61 @@ import { UserService } from './user/user.service';
 import { registerUsersRoutes } from './users/users.routes';
 import { UsersService } from './users/users.service';
 
-const handleEmptyJson: express.RequestHandler = (req, _res, next) => {
+const corsOrigin = '*';
+const requirePreflightHeaders: express.RequestHandler = (req, res, next) => {
+  if (
+    req.method === 'OPTIONS' &&
+    (!req.get('Origin') || !req.get('Access-Control-Request-Method'))
+  ) {
+    res.set('Access-Control-Allow-Origin', corsOrigin);
+    res.status(400).type('text/plain').send('Invalid Preflight Request');
+    return;
+  }
+  next();
+};
+
+const bodyMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const parsers = new Map<string, express.RequestHandler>([
+  ['application/json', express.json({ strict: false, limit: '1mb' })],
+  [
+    'application/x-www-form-urlencoded',
+    express.urlencoded({ extended: false, limit: '1mb' }),
+  ],
+  ['text/plain', express.text({ limit: '1mb' })],
+]);
+
+const parseRequestBody: express.RequestHandler = (req, res, next) => {
+  if (!bodyMethods.has(req.method)) {
+    next();
+    return;
+  }
   const {
     'content-length': length,
     'content-type': contentType,
     'transfer-encoding': encoding,
   } = req.headers;
-  if (!encoding && (!length || length === '0')) {
-    if (contentType === 'application/json') delete req.headers['content-type'];
-    else if (length === '0' && req.is('application/json')) {
-      next(
-        badRequest(
-          'Body cannot be empty when content-type is set to application/json',
-        ),
-      );
-      return;
-    }
+  const hasBody = Boolean(encoding || (length && length !== '0'));
+  // An empty action skips parsing only for bare JSON or no content type.
+  if (!hasBody && (!contentType || contentType === 'application/json')) {
+    next();
+    return;
   }
-  next();
+  const mediaType = contentType?.split(';', 1)[0].trim().toLowerCase();
+  const parse = mediaType && parsers.get(mediaType);
+  if (!parse) {
+    next(new HttpError(415, 'Unsupported Media Type'));
+    return;
+  }
+  if (!hasBody && mediaType === 'application/json') {
+    next(
+      new HttpError(
+        400,
+        "Body cannot be empty when content-type is set to 'application/json'",
+      ),
+    );
+    return;
+  }
+  parse(req, res, next);
 };
 
 function registerSwagger(app: express.Express) {
@@ -72,9 +109,9 @@ export function createApp(prisma: PrismaService, jwtSecret?: string) {
   app.enable('case sensitive routing');
   app.enable('strict routing');
   app.set('query parser', 'simple');
-  app.use(cors());
-  app.use(handleEmptyJson);
-  app.use(express.json({ strict: false, limit: '1mb' }));
+  app.use(requirePreflightHeaders);
+  app.use(cors({ origin: corsOrigin }));
+  app.use(parseRequestBody);
 
   registerSwagger(app);
 

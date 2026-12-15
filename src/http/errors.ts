@@ -51,9 +51,11 @@ export const handleError: ErrorRequestHandler = (
     'type' in error &&
     error.type === 'entity.parse.failed'
   ) {
-    res
-      .status(400)
-      .json({ statusCode: 400, message: error.message, error: 'Bad Request' });
+    res.status(400).json({
+      statusCode: 400,
+      message:
+        "Body is not valid JSON but content-type is set to 'application/json'",
+    });
     return;
   }
   if (error instanceof URIError && 'status' in error && error.status === 400) {
