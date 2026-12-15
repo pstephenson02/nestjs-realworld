@@ -1,9 +1,8 @@
 import { ProfileDTO } from './dto/profile.dto';
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { User } from '../generated/prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest } from '../http/errors';
+import type { User } from '../generated/prisma/client';
+import type { PrismaService } from '../prisma/prisma.service';
 
-@Injectable()
 export class ProfilesService {
   constructor(private prisma: PrismaService) {}
 
@@ -22,7 +21,7 @@ export class ProfilesService {
     });
 
     if (user.id === currentUser.id) {
-      throw new BadRequestException('Cannot follow yourself');
+      throw badRequest('Cannot follow yourself');
     }
 
     if (follow && user.following.some((u) => u.followerId === currentUser.id)) {

@@ -1,6 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
 import { ProfileDTO } from '../../profiles/dto/profile.dto';
-import {
+import type {
   Article,
   ArticleFavorite,
   ArticleTag,
@@ -10,34 +9,15 @@ import {
 } from '../../generated/prisma/client';
 
 export class ArticleDTO {
-  @ApiProperty()
   title: string;
-
-  @ApiProperty()
   slug: string;
-
-  @ApiProperty()
   description: string;
-
-  @ApiProperty()
   body: string;
-
-  @ApiProperty()
   createdAt: Date;
-
-  @ApiProperty()
   updatedAt: Date;
-
-  @ApiProperty()
   tagList: string[] = [];
-
-  @ApiProperty()
   author: ProfileDTO;
-
-  @ApiProperty()
   favorited: boolean;
-
-  @ApiProperty()
   favoritesCount: number;
 
   static map(
@@ -72,14 +52,10 @@ export class ArticleDTO {
 }
 
 export class SingleArticleResponse {
-  @ApiProperty()
   article: ArticleDTO;
 }
 
 export class MultipleArticlesResponse {
-  @ApiProperty({ type: [ArticleDTO] })
   articles: ArticleDTO[];
-
-  @ApiProperty()
   articlesCount: number;
 }

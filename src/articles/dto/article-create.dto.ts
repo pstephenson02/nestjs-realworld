@@ -15,7 +15,7 @@ export class NewArticleDTO {
   body: string;
 
   @ApiPropertyOptional()
-  tagList: string[] = [];
+  tagList?: string[];
 }
 
 export class NewArticleRequest {

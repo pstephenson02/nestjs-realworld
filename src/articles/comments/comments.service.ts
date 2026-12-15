@@ -1,10 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { User } from '../../generated/prisma/client';
-import { NewCommentDTO } from './dto/comment-create.dto';
+import { badRequest } from '../../http/errors';
+import type { User } from '../../generated/prisma/client';
+import type { NewCommentDTO } from './dto/comment-create.dto';
 import { CommentDTO } from './dto/comment.dto';
-import { PrismaService } from '../../prisma/prisma.service';
+import type { PrismaService } from '../../prisma/prisma.service';
 
-@Injectable()
 export class CommentsService {
   constructor(private prisma: PrismaService) {}
 
@@ -51,16 +50,14 @@ export class CommentsService {
     });
 
     if (article.id !== comment.articleId) {
-      throw new BadRequestException('Comment not found');
+      throw badRequest('Comment not found');
     }
 
     if (
       article.authorId !== currentUser.id &&
       comment.authorId !== currentUser.id
     ) {
-      throw new BadRequestException(
-        'You cannot delete comment of different user',
-      );
+      throw badRequest('You cannot delete comment of different user');
     }
 
     await this.prisma.comment.delete({ where: { id: commentId } });
