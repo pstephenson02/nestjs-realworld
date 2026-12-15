@@ -31,18 +31,33 @@ it('returns the unknown route error envelope', async () => {
   });
 });
 
-it('returns the exact malformed JSON error envelope', async () => {
+it('returns the unknown route envelope even with an unsupported request body', async () => {
   await api.http
-    .post('/api/users')
-    .set('Content-Type', 'application/json')
-    .send('{"user":')
-    .expect('Content-Type', /application\/json/)
-    .expect(400, {
-      statusCode: 400,
-      message:
-        "Body is not valid JSON but content-type is set to 'application/json'",
+    .post('/api/no-such-route')
+    .set('Content-Type', 'application/vnd.api+json')
+    .send('{"user":{}}')
+    .expect(404, {
+      statusCode: 404,
+      error: 'Not Found',
+      message: 'Cannot POST /api/no-such-route',
     });
 });
+
+it.each(['/api/users', '/api/no-such-route'])(
+  'returns the exact malformed JSON error envelope for %s',
+  async (path) => {
+    await api.http
+      .post(path)
+      .set('Content-Type', 'application/json')
+      .send('{"user":')
+      .expect('Content-Type', /application\/json/)
+      .expect(400, {
+        statusCode: 400,
+        message:
+          "Body is not valid JSON but content-type is set to 'application/json'",
+      });
+  },
+);
 
 it('rejects empty JSON with a charset before executing a favorite action', async () => {
   const user = await api.register('empty-json-favorite');
