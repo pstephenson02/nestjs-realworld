@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import * as cors from 'cors';
-import * as express from 'express';
+import cors from 'cors';
+import express from 'express';
 import { dump } from 'js-yaml';
 import * as swaggerUi from 'swagger-ui-express';
 import { registerArticlesRoutes } from './articles/articles.routes';

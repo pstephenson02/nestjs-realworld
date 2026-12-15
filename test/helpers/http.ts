@@ -1,4 +1,4 @@
-import * as request from 'supertest';
+import request from 'supertest';
 import { startServer } from './server';
 
 export const password = 'sample-password';

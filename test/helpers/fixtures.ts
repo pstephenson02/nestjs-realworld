@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import * as Database from 'better-sqlite3';
+import Database from 'better-sqlite3';
 import { jwtSecret } from './server';
 
 export function expiredToken(token: string) {

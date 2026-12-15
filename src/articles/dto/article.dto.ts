@@ -50,12 +50,3 @@ export class ArticleDTO {
     return dto;
   }
 }
-
-export class SingleArticleResponse {
-  article: ArticleDTO;
-}
-
-export class MultipleArticlesResponse {
-  articles: ArticleDTO[];
-  articlesCount: number;
-}

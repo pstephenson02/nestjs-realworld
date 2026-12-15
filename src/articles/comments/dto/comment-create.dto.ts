@@ -1,13 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
-
-export class NewCommentDTO {
-  @ApiProperty()
-  @IsNotEmpty()
+export interface NewCommentDTO {
   body: string;
 }
 
-export class NewCommentRequest {
-  @ApiProperty()
+export interface NewCommentRequest {
   comment: NewCommentDTO;
 }

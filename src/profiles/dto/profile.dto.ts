@@ -22,7 +22,3 @@ export class ProfileDTO {
     return dto;
   }
 }
-
-export class ProfileResponse {
-  profile: ProfileDTO;
-}

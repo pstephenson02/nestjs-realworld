@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
-import * as request from 'supertest';
+import request from 'supertest';
 import { useApi } from './helpers/http';
 import { createTestDatabase, jwtSecret } from './helpers/server';
 

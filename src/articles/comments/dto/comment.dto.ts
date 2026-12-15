@@ -29,11 +29,3 @@ export class CommentDTO {
     return dto;
   }
 }
-
-export class SingleCommentResponse {
-  comment: CommentDTO;
-}
-
-export class MultipleCommentsResponse {
-  comments: CommentDTO[];
-}

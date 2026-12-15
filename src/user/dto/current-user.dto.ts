@@ -17,7 +17,3 @@ export class UserDTO {
     return dto;
   }
 }
-
-export class UserResponse {
-  user: UserDTO;
-}
