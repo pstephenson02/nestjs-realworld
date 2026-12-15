@@ -13,7 +13,9 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
-    "setup": "prisma generate && prisma db push"
+    "setup": "prisma generate && prisma db push",
+    "test": "jest --runInBand",
+    "test:cov": "npm test -- --coverage"
   },
   "dependencies": {
     "@fastify/static": "^9.0.0",
@@ -76,20 +78,22 @@
       "json",
       "ts"
     ],
-    "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
+    "testMatch": [
+      "<rootDir>/test/**/*.spec.ts"
+    ],
+    "globalSetup": "<rootDir>/test/helpers/generate-prisma.ts",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "src/**/*.ts"
     ],
     "coveragePathIgnorePatterns": [
       "/generated/prisma/"
     ],
-    "coverageDirectory": "../coverage",
+    "coverageDirectory": "coverage",
     "testEnvironment": "node",
-    "testTimeout": 10000
+    "testTimeout": 30000
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

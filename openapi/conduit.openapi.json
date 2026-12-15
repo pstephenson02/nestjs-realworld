@@ -1,0 +1,1180 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/tags": {
+      "get": {
+        "description": "Get tags. Auth not required",
+        "operationId": "GetTags",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagsResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get tags",
+        "tags": [
+          "Tags"
+        ]
+      }
+    },
+    "/articles": {
+      "get": {
+        "description": "Get most recent articles globally. Use query parameters to filter results. Auth is optional",
+        "operationId": "GetArticles",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Limit number of articles returned (default is 20)",
+            "schema": {
+              "$ref": "#/components/schemas/Object"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Offset/skip number of articles (default is 0)",
+            "schema": {
+              "$ref": "#/components/schemas/Object"
+            }
+          },
+          {
+            "name": "author",
+            "required": false,
+            "in": "query",
+            "description": "Filter by author (username)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "favorited",
+            "required": false,
+            "in": "query",
+            "description": "Filter by favorites of a user (username)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "description": "Filter by tag",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultipleArticlesResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get recent articles globally",
+        "tags": [
+          "Articles",
+          "Articles"
+        ]
+      },
+      "post": {
+        "description": "Create an article. Auth is required",
+        "operationId": "CreateArticle",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Article to create",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewArticleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleArticleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an article",
+        "tags": [
+          "Articles",
+          "Articles"
+        ]
+      }
+    },
+    "/articles/feed": {
+      "get": {
+        "description": "Get most recent articles from users you follow. Use query parameters to limit. Auth is required",
+        "operationId": "GetArticlesFeed",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Limit number of articles returned (default is 20)",
+            "schema": {
+              "$ref": "#/components/schemas/Object"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Offset/skip number of articles (default is 0)",
+            "schema": {
+              "$ref": "#/components/schemas/Object"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultipleArticlesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get recent articles from users you follow",
+        "tags": [
+          "Articles",
+          "Articles"
+        ]
+      }
+    },
+    "/articles/{slug}": {
+      "get": {
+        "description": "Get an article. Auth not required",
+        "operationId": "GetArticle",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug of the article to get",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleArticleResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get an article",
+        "tags": [
+          "Articles",
+          "Articles"
+        ]
+      },
+      "put": {
+        "description": "Update an article. Auth is required",
+        "operationId": "UpdateArticle",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug of the article to update",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Article to update",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateArticleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleArticleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an article",
+        "tags": [
+          "Articles",
+          "Articles"
+        ]
+      },
+      "delete": {
+        "description": "Delete an article. Auth is required",
+        "operationId": "DeleteArticle",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug of the article to delete",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an article",
+        "tags": [
+          "Articles",
+          "Articles"
+        ]
+      }
+    },
+    "/articles/{slug}/favorite": {
+      "post": {
+        "description": "Favorite an article. Auth is required",
+        "operationId": "CreateArticleFavorite",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug of the article that you want to favorite",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleArticleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Favorite an article",
+        "tags": [
+          "Articles",
+          "Favorites"
+        ]
+      },
+      "delete": {
+        "description": "Unfavorite an article. Auth is required",
+        "operationId": "DeleteArticleFavorite",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug of the article that you want to unfavorite",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleArticleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unfavorite an article",
+        "tags": [
+          "Articles",
+          "Favorites"
+        ]
+      }
+    },
+    "/articles/{slug}/comments": {
+      "get": {
+        "description": "Get the comments for an article. Auth is optional",
+        "operationId": "GetArticleComments",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug of the article that you want to get comments for",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultipleCommentsResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get comments for an article",
+        "tags": [
+          "Comments"
+        ]
+      },
+      "post": {
+        "description": "Create a comment for an article. Auth is required",
+        "operationId": "CreateArticleComment",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug of the article that you want to create a comment for",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Comment you want to create",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCommentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SingleCommentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a comment for an article",
+        "tags": [
+          "Comments"
+        ]
+      }
+    },
+    "/articles/{slug}/comments/{commentId}": {
+      "delete": {
+        "description": "Delete a comment for an article. Auth is required",
+        "operationId": "DeleteArticleComment",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "description": "Slug of the article that you want to delete a comment for",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "commentId",
+            "required": true,
+            "in": "path",
+            "description": "ID of the comment you want to delete",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a comment for an article",
+        "tags": [
+          "Comments"
+        ]
+      }
+    },
+    "/profiles/{username}": {
+      "get": {
+        "description": "Get a profile of a user of the system. Auth is optional",
+        "operationId": "GetProfileByUsername",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "description": "Username of the profile to get",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a profile",
+        "tags": [
+          "Profile"
+        ]
+      }
+    },
+    "/profiles/{username}/follow": {
+      "post": {
+        "description": "Follow a user by username",
+        "operationId": "FollowUserByUsername",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "description": "Username of the profile you want to follow",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Follow a user",
+        "tags": [
+          "Profile"
+        ]
+      },
+      "delete": {
+        "description": "Unfollow a user by username",
+        "operationId": "UnfollowUserByUsername",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "description": "Username of the profile you want to unfollow",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unfollow a user",
+        "tags": [
+          "Profile"
+        ]
+      }
+    },
+    "/user": {
+      "get": {
+        "description": "Gets the currently logged-in user",
+        "operationId": "GetCurrentUser",
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get current user",
+        "tags": [
+          "User and Authentication"
+        ]
+      },
+      "put": {
+        "description": "Updated user information for current user",
+        "operationId": "UpdateCurrentUser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "User details to update. At least one field is required.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update current user",
+        "tags": [
+          "User and Authentication"
+        ]
+      }
+    },
+    "/users": {
+      "post": {
+        "description": "Register a new user",
+        "operationId": "CreateUser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Details of the new user to register",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Register a new user",
+        "tags": [
+          "User and Authentication"
+        ]
+      }
+    },
+    "/users/login": {
+      "post": {
+        "description": "Login for existing user",
+        "operationId": "Login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Credentials to use",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Existing user login",
+        "tags": [
+          "User and Authentication"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Conduit API",
+    "description": "Conduit API",
+    "version": "1.0.0",
+    "contact": {
+      "name": "RealWorld",
+      "url": "https://realworld.io/",
+      "email": "contact@realworld.io"
+    },
+    "license": {
+      "name": "MIT Licence",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "tags": [
+    {
+      "name": "Articles",
+      "description": ""
+    },
+    {
+      "name": "Comments",
+      "description": ""
+    },
+    {
+      "name": "Favorites",
+      "description": ""
+    },
+    {
+      "name": "Profile",
+      "description": ""
+    },
+    {
+      "name": "Tags",
+      "description": ""
+    },
+    {
+      "name": "User and Authentication",
+      "description": ""
+    }
+  ],
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "TagsResponse": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "tags"
+        ]
+      },
+      "Object": {
+        "type": "object",
+        "properties": {}
+      },
+      "ProfileDTO": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "object"
+          },
+          "image": {
+            "type": "object"
+          },
+          "following": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "username",
+          "bio",
+          "image",
+          "following"
+        ]
+      },
+      "ArticleDTO": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tagList": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "author": {
+            "$ref": "#/components/schemas/ProfileDTO"
+          },
+          "favorited": {
+            "type": "boolean"
+          },
+          "favoritesCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "title",
+          "slug",
+          "description",
+          "body",
+          "createdAt",
+          "updatedAt",
+          "tagList",
+          "author",
+          "favorited",
+          "favoritesCount"
+        ]
+      },
+      "MultipleArticlesResponse": {
+        "type": "object",
+        "properties": {
+          "articles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArticleDTO"
+            }
+          },
+          "articlesCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "articles",
+          "articlesCount"
+        ]
+      },
+      "SingleArticleResponse": {
+        "type": "object",
+        "properties": {
+          "article": {
+            "$ref": "#/components/schemas/ArticleDTO"
+          }
+        },
+        "required": [
+          "article"
+        ]
+      },
+      "NewArticleDTO": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "tagList": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "body"
+        ]
+      },
+      "NewArticleRequest": {
+        "type": "object",
+        "properties": {
+          "article": {
+            "$ref": "#/components/schemas/NewArticleDTO"
+          }
+        },
+        "required": [
+          "article"
+        ]
+      },
+      "UpdateArticleDTO": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateArticleRequest": {
+        "type": "object",
+        "properties": {
+          "article": {
+            "$ref": "#/components/schemas/UpdateArticleDTO"
+          }
+        },
+        "required": [
+          "article"
+        ]
+      },
+      "CommentDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/ProfileDTO"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "createdAt",
+          "updatedAt",
+          "author"
+        ]
+      },
+      "MultipleCommentsResponse": {
+        "type": "object",
+        "properties": {
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommentDTO"
+            }
+          }
+        },
+        "required": [
+          "comments"
+        ]
+      },
+      "NewCommentDTO": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "NewCommentRequest": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "$ref": "#/components/schemas/NewCommentDTO"
+          }
+        },
+        "required": [
+          "comment"
+        ]
+      },
+      "SingleCommentResponse": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "$ref": "#/components/schemas/CommentDTO"
+          }
+        },
+        "required": [
+          "comment"
+        ]
+      },
+      "ProfileResponse": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/ProfileDTO"
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "UserDTO": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "username",
+          "bio",
+          "image",
+          "token"
+        ]
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserDTO"
+          }
+        },
+        "required": [
+          "user"
+        ]
+      },
+      "UpdateUserDTO": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateUserRequest": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UpdateUserDTO"
+          }
+        },
+        "required": [
+          "user"
+        ]
+      },
+      "NewUserDTO": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "username",
+          "password"
+        ]
+      },
+      "NewUserRequest": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/NewUserDTO"
+          }
+        },
+        "required": [
+          "user"
+        ]
+      },
+      "LoginUserDTO": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "LoginUserRequest": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/LoginUserDTO"
+          }
+        },
+        "required": [
+          "user"
+        ]
+      }
+    }
+  }
+}
