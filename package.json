@@ -14,6 +14,7 @@
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
     "setup": "prisma generate && prisma db push",
+    "pretest": "node test/helpers/generate-prisma.cjs",
     "test": "jest --runInBand",
     "test:cov": "npm test -- --coverage"
   },
@@ -81,7 +82,6 @@
     "testMatch": [
       "<rootDir>/test/**/*.spec.ts"
     ],
-    "globalSetup": "<rootDir>/test/helpers/generate-prisma.ts",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
