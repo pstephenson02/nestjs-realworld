@@ -1,6 +1,7 @@
 import type { Router } from 'express';
 import type { AuthMiddleware } from '../../auth/auth.middleware';
 import { badRequest } from '../../http/errors';
+import { requireSupportedMediaType } from '../../http/request-body';
 import type { CommentsService } from './comments.service';
 import type { NewCommentRequest } from './dto/comment-create.dto';
 
@@ -21,6 +22,7 @@ export function registerCommentsRoutes(
 
   router.post<{ slug: string }, unknown, NewCommentRequest>(
     '/articles/:slug/comments',
+    requireSupportedMediaType,
     requireAuth,
     async (req, res) => {
       res.json({
@@ -35,6 +37,7 @@ export function registerCommentsRoutes(
 
   router.delete<{ slug: string; commentId: string }>(
     '/articles/:slug/comments/:commentId',
+    requireSupportedMediaType,
     requireAuth,
     async (req, res) => {
       const { slug, commentId } = req.params;

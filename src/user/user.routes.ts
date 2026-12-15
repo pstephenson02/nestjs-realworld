@@ -1,6 +1,7 @@
 import type { Router } from 'express';
 import type { AuthMiddleware } from '../auth/auth.middleware';
 import type { AuthService } from '../auth/auth.service';
+import { requireSupportedMediaType } from '../http/request-body';
 import type { UpdateUserRequest } from './dto/update-user.dto';
 import type { UserService } from './user.service';
 
@@ -16,6 +17,7 @@ export function registerUserRoutes(
 
   router.put<never, unknown, UpdateUserRequest>(
     '/user',
+    requireSupportedMediaType,
     requireAuth,
     async (req, res) => {
       const user = await users.update(req.body.user, res.locals.currentUser!);

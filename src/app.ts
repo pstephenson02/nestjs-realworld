@@ -10,7 +10,8 @@ import { registerCommentsRoutes } from './articles/comments/comments.routes';
 import { CommentsService } from './articles/comments/comments.service';
 import { createAuthMiddleware } from './auth/auth.middleware';
 import { AuthService } from './auth/auth.service';
-import { HttpError, handleError, notFound } from './http/errors';
+import { handleError, notFound } from './http/errors';
+import { parseRequestBody } from './http/request-body';
 import type { PrismaService } from './prisma/prisma.service';
 import { registerProfilesRoutes } from './profiles/profiles.routes';
 import { ProfilesService } from './profiles/profiles.service';
@@ -32,50 +33,6 @@ const requirePreflightHeaders: express.RequestHandler = (req, res, next) => {
     return;
   }
   next();
-};
-
-const bodyMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-const parsers = new Map<string, express.RequestHandler>([
-  ['application/json', express.json({ strict: false, limit: '1mb' })],
-  [
-    'application/x-www-form-urlencoded',
-    express.urlencoded({ extended: false, limit: '1mb' }),
-  ],
-  ['text/plain', express.text({ limit: '1mb' })],
-]);
-
-const parseRequestBody: express.RequestHandler = (req, res, next) => {
-  if (!bodyMethods.has(req.method)) {
-    next();
-    return;
-  }
-  const {
-    'content-length': length,
-    'content-type': contentType,
-    'transfer-encoding': encoding,
-  } = req.headers;
-  const hasBody = Boolean(encoding || (length && length !== '0'));
-  // An empty action skips parsing only for bare JSON or no content type.
-  if (!hasBody && (!contentType || contentType === 'application/json')) {
-    next();
-    return;
-  }
-  const mediaType = contentType?.split(';', 1)[0].trim().toLowerCase();
-  const parse = mediaType && parsers.get(mediaType);
-  if (!parse) {
-    next(new HttpError(415, 'Unsupported Media Type'));
-    return;
-  }
-  if (!hasBody && mediaType === 'application/json') {
-    next(
-      new HttpError(
-        400,
-        "Body cannot be empty when content-type is set to 'application/json'",
-      ),
-    );
-    return;
-  }
-  parse(req, res, next);
 };
 
 function registerSwagger(app: express.Express) {

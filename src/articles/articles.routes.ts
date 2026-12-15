@@ -1,5 +1,6 @@
 import type { Request, Router } from 'express';
 import type { AuthMiddleware } from '../auth/auth.middleware';
+import { requireSupportedMediaType } from '../http/request-body';
 import type { PagedQuery } from '../pagination';
 import type { ArticlesService } from './articles.service';
 import type { NewArticleRequest } from './dto/article-create.dto';
@@ -56,6 +57,7 @@ export function registerArticlesRoutes(
 
   router.post<never, unknown, NewArticleRequest>(
     '/articles',
+    requireSupportedMediaType,
     requireAuth,
     async (req, res) => {
       res.json({
@@ -69,6 +71,7 @@ export function registerArticlesRoutes(
 
   router.put<{ slug: string }, unknown, UpdateArticleRequest>(
     '/articles/:slug',
+    requireSupportedMediaType,
     requireAuth,
     async (req, res) => {
       res.json({
@@ -83,6 +86,7 @@ export function registerArticlesRoutes(
 
   router.delete<{ slug: string }>(
     '/articles/:slug',
+    requireSupportedMediaType,
     requireAuth,
     async (req, res) => {
       await articles.delete(req.params.slug, res.locals.currentUser!);
@@ -92,6 +96,7 @@ export function registerArticlesRoutes(
 
   router.post<{ slug: string }>(
     '/articles/:slug/favorite',
+    requireSupportedMediaType,
     requireAuth,
     async (req, res) => {
       res.json({
@@ -106,6 +111,7 @@ export function registerArticlesRoutes(
 
   router.delete<{ slug: string }>(
     '/articles/:slug/favorite',
+    requireSupportedMediaType,
     requireAuth,
     async (req, res) => {
       res.json({

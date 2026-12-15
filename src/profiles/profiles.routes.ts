@@ -1,5 +1,6 @@
 import type { Router } from 'express';
 import type { AuthMiddleware } from '../auth/auth.middleware';
+import { requireSupportedMediaType } from '../http/request-body';
 import type { ProfilesService } from './profiles.service';
 
 export function registerProfilesRoutes(
@@ -22,6 +23,7 @@ export function registerProfilesRoutes(
 
   router.post<{ username: string }>(
     '/profiles/:username/follow',
+    requireSupportedMediaType,
     requireAuth,
     async (req, res) => {
       res.json({
@@ -36,6 +38,7 @@ export function registerProfilesRoutes(
 
   router.delete<{ username: string }>(
     '/profiles/:username/follow',
+    requireSupportedMediaType,
     requireAuth,
     async (req, res) => {
       res.json({
