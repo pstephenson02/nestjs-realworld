@@ -1,14 +1,13 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { PagedQuery } from '../pagination';
-import { NewArticleDTO } from './dto/article-create.dto';
-import { UpdateArticleDTO } from './dto/article-update.dto';
+import { badRequest } from '../http/errors';
+import type { PagedQuery } from '../pagination';
+import type { NewArticleDTO } from './dto/article-create.dto';
+import type { UpdateArticleDTO } from './dto/article-update.dto';
 import { ArticleDTO } from './dto/article.dto';
-import { ArticlesListQuery } from './queries/articles.query';
+import type { ArticlesListQuery } from './queries/articles.query';
 import slugify from 'slugify';
-import { User } from '../generated/prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
+import type { User } from '../generated/prisma/client';
+import type { PrismaService } from '../prisma/prisma.service';
 
-@Injectable()
 export class ArticlesService {
   constructor(private prisma: PrismaService) {}
 
@@ -85,27 +84,27 @@ export class ArticlesService {
   }
 
   async create(dto: NewArticleDTO, currentUser: User) {
+    const { tagList = [] } = dto;
+    const slug = slugify(dto.title, { lower: true });
     if (
       (await this.prisma.article.count({
-        where: {
-          slug: slugify(dto.title, { lower: true }),
-        },
+        where: { slug },
       })) > 0
     ) {
-      throw new BadRequestException('Article with same title already exist');
+      throw badRequest('Article with same title already exist');
     }
 
     const createdArticle = await this.prisma.article.create({
       data: {
         title: dto.title,
-        slug: slugify(dto.title, { lower: true }),
+        slug,
         description: dto.description,
         body: dto.body,
         authorId: currentUser.id,
       },
     });
 
-    for (const name of dto.tagList) {
+    for (const name of tagList) {
       await this.prisma.tag.upsert({
         where: { name },
         create: { name },
@@ -114,7 +113,7 @@ export class ArticlesService {
     }
 
     const allTags = await this.prisma.tag.findMany({
-      where: { name: { in: dto.tagList } },
+      where: { name: { in: tagList } },
     });
 
     const updatedArticle = await this.prisma.article.update({
@@ -145,9 +144,7 @@ export class ArticlesService {
     });
 
     if (article.author.id !== currentUser.id) {
-      throw new BadRequestException(
-        'You cannot edit article from other authors',
-      );
+      throw badRequest('You cannot edit article from other authors');
     }
 
     const updatedArticle = await this.prisma.article.update({
@@ -176,9 +173,7 @@ export class ArticlesService {
     });
 
     if (article.author.id !== currentUser.id) {
-      throw new BadRequestException(
-        'You cannot edit article from other authors',
-      );
+      throw badRequest('You cannot edit article from other authors');
     }
 
     await this.prisma.article.delete({

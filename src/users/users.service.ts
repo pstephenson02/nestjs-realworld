@@ -1,15 +1,14 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
 import { hash } from 'argon2';
-import { NewUserDTO } from './dto/register.dto';
-import { PrismaService } from '../prisma/prisma.service';
+import { badRequest } from '../http/errors';
+import type { NewUserDTO } from './dto/register.dto';
+import type { PrismaService } from '../prisma/prisma.service';
 
-@Injectable()
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
   public async register(dto: NewUserDTO) {
     if ((await this.prisma.user.count({ where: { email: dto.email } })) > 0) {
-      throw new BadRequestException('This email is already used');
+      throw badRequest('This email is already used');
     }
 
     return await this.prisma.user.create({

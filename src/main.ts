@@ -1,60 +1,45 @@
-import { ValidationPipe } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import {
-  FastifyAdapter,
-  NestFastifyApplication,
-} from '@nestjs/platform-fastify';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { AppModule } from './app.module';
-import { EntityNotFoundFilter } from './filters/entity-not-found.filter';
+import 'dotenv/config';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { createApp } from './app';
+import { PrismaService } from './prisma/prisma.service';
 
-async function bootstrap() {
-  const adapter = new FastifyAdapter();
-  adapter.getInstance().addHook('onRequest', (request: any, _reply: any, done: any) => {
-    const contentLength = request.headers['content-length'];
-    if (
-      request.headers['content-type'] === 'application/json' &&
-      (!contentLength || contentLength === '0')
-    ) {
-      delete request.headers['content-type'];
-    }
-    done();
-  });
+async function main() {
+  const prisma = new PrismaService();
+  const port = Number(process.env.PORT) || 3000;
+  const host = '0.0.0.0';
 
-  const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule,
-    adapter,
-    {
-      cors: true,
-    },
-  );
+  try {
+    const server = createServer(createApp(prisma));
+    await prisma.$connect();
+    await once(server.listen(port, host), 'listening');
+    console.log(`Conduit API listening on http://${host}:${port}`);
 
-  app
-    .useGlobalPipes(new ValidationPipe({ transform: true }))
-    .setGlobalPrefix('api')
-    .useGlobalFilters(new EntityNotFoundFilter());
-
-  const config = new DocumentBuilder()
-    .setTitle('Conduit API')
-    .setDescription('Conduit API')
-    .setVersion('1.0.0')
-    .setContact('RealWorld', 'https://realworld.io/', 'contact@realworld.io')
-    .setLicense('MIT Licence', 'https://opensource.org/licenses/MIT')
-    .addBearerAuth()
-    .addServer('/api')
-    .addTag('Articles')
-    .addTag('Comments')
-    .addTag('Favorites')
-    .addTag('Profile')
-    .addTag('Tags')
-    .addTag('User and Authentication')
-    .build();
-
-  const document = SwaggerModule.createDocument(app, config, {
-    ignoreGlobalPrefix: true,
-  });
-  SwaggerModule.setup('api', app, document);
-
-  await app.listen(3000, '0.0.0.0');
+    let stopping = false;
+    const shutdown = () => {
+      if (stopping) return;
+      stopping = true;
+      server.close((error) => {
+        prisma
+          .$disconnect()
+          .then(() => {
+            if (error) throw error;
+          })
+          .catch((error: unknown) => {
+            console.error('Failed to stop Conduit API:', error);
+            process.exitCode = 1;
+          });
+      });
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
+  } catch (error) {
+    await prisma.$disconnect();
+    throw error;
+  }
 }
-bootstrap();
+
+void main().catch((error: unknown) => {
+  console.error('Failed to start Conduit API:', error);
+  process.exitCode = 1;
+});

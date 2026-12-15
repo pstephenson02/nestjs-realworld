@@ -1,17 +1,9 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { FollowerUser, User } from '../../generated/prisma/client';
+import type { FollowerUser, User } from '../../generated/prisma/client';
 
 export class ProfileDTO {
-  @ApiProperty()
   username: string;
-
-  @ApiProperty()
   bio: string | null;
-
-  @ApiProperty()
   image: string | null;
-
-  @ApiProperty()
   following: boolean;
 
   static map(
@@ -32,6 +24,5 @@ export class ProfileDTO {
 }
 
 export class ProfileResponse {
-  @ApiProperty()
   profile: ProfileDTO;
 }

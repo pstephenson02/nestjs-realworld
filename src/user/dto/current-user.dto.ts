@@ -1,20 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { User } from '../../generated/prisma/client';
+import type { User } from '../../generated/prisma/client';
 
 export class UserDTO {
-  @ApiProperty()
   email: string;
-
-  @ApiProperty()
   username: string;
-
-  @ApiProperty()
   bio: string;
-
-  @ApiProperty()
   image: string;
-
-  @ApiProperty()
   token: string;
 
   static map(user: User, token: string) {
@@ -29,6 +19,5 @@ export class UserDTO {
 }
 
 export class UserResponse {
-  @ApiProperty()
   user: UserDTO;
 }
